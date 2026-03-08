@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thêm Sản Phẩm | ProductManager</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: #f0f2f5;
+        color: #1a1a2e;
+        min-height: 100vh;
+      }
+
+      nav {
+        background: linear-gradient(
+          135deg,
+          #1a1a2e 0%,
+          #16213e 50%,
+          #0f3460 100%
+        );
+        padding: 0 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 60px;
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+      }
+      nav .brand {
+        color: #e94560;
+        font-size: 1.25rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      nav .nav-links {
+        display: flex;
+        gap: 0.5rem;
+      }
+      nav .nav-links a {
+        color: #a8b2d8;
+        text-decoration: none;
+        padding: 0.4rem 1rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+      }
+      nav .nav-links a:hover {
+        color: #fff;
+        background: rgba(233, 69, 96, 0.2);
+      }
+
+      .container {
+        max-width: 680px;
+        margin: 2.5rem auto;
+        padding: 0 1.5rem;
+      }
+
+      .page-header {
+        margin-bottom: 1.5rem;
+      }
+      .page-header h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+      .breadcrumb {
+        font-size: 0.82rem;
+        color: #718096;
+        margin-top: 0.3rem;
+      }
+      .breadcrumb a {
+        color: #e94560;
+        text-decoration: none;
+      }
+
+      .card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.07);
+        padding: 2rem;
+      }
+
+      .form-group {
+        margin-bottom: 1.3rem;
+      }
+      .form-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 0.45rem;
+      }
+      .required {
+        color: #e94560;
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 0.65rem 1rem;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+        outline: none;
+        background: #fff;
+        color: #1a1a2e;
+      }
+      .form-control:focus {
+        border-color: #e94560;
+        box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.12);
+      }
+      .form-control.is-invalid {
+        border-color: #e53e3e;
+        box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.12);
+      }
+
+      .error-msg {
+        color: #e53e3e;
+        font-size: 0.8rem;
+        margin-top: 0.3rem;
+      }
+
+      /* File input */
+      .file-input-wrap {
+        border: 2px dashed #e2e8f0;
+        border-radius: 8px;
+        padding: 1.2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.2s;
+        position: relative;
+      }
+      .file-input-wrap:hover {
+        border-color: #e94560;
+      }
+      .file-input-wrap input[type="file"] {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .file-input-icon {
+        font-size: 2rem;
+        color: #a0aec0;
+      }
+      .file-input-text {
+        font-size: 0.85rem;
+        color: #718096;
+        margin-top: 0.3rem;
+      }
+
+      /* Image preview */
+      #imagePreview {
+        display: none;
+        margin-top: 0.8rem;
+        width: 100px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 2px solid #e2e8f0;
+      }
+
+      .form-actions {
+        display: flex;
+        gap: 0.8rem;
+        margin-top: 1.8rem;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.6rem 1.4rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #e94560, #c23152);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(233, 69, 96, 0.35);
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(233, 69, 96, 0.45);
+      }
+      .btn-secondary {
+        background: #e2e8f0;
+        color: #4a5568;
+      }
+      .btn-secondary:hover {
+        background: #cbd5e0;
+      }
+
+      footer {
+        text-align: center;
+        padding: 1.5rem;
+        color: #718096;
+        font-size: 0.8rem;
+        margin-top: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a class="brand" href="/products">🛒 ProductManager</a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/products">Products</a>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="page-header">
+        <h1>➕ Thêm Sản Phẩm Mới</h1>
+        <div class="breadcrumb">
+          <a href="/products">Sản phẩm</a> / Thêm mới
+        </div>
+      </div>
+
+      <div class="card">
+        <!--
+                enctype="multipart/form-data" bắt buộc để upload file.
+                th:action: Thymeleaf tạo URL đúng.
+                th:object: bind với model attribute "product".
+            -->
+        <form
+          th:action="@{/products/create}"
+          th:object="${product}"
+          method="post"
+          enctype="multipart/form-data"
+        >
+          <!-- Tên sản phẩm -->
+          <div class="form-group">
+            <label for="name"
+              >Tên Sản Phẩm <span class="required">*</span></label
+            >
+            <input
+              type="text"
+              id="name"
+              th:field="*{name}"
+              th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+              class="form-control"
+              placeholder="Nhập tên sản phẩm..."
+            />
+            <!-- Hiển thị lỗi validation từ @NotBlank -->
+            <div
+              class="error-msg"
+              th:if="${#fields.hasErrors('name')}"
+              th:errors="*{name}"
+            >
+              Lỗi tên
+            </div>
+          </div>
+
+          <!-- Giá sản phẩm -->
+          <div class="form-group">
+            <label for="price">Giá (VNĐ) <span class="required">*</span></label>
+            <input
+              type="number"
+              id="price"
+              th:field="*{price}"
+              th:classappend="${#fields.hasErrors('price')} ? 'is-invalid'"
+              class="form-control"
+              placeholder="Nhập giá từ 1 đến 9999999..."
+              min="1"
+              max="9999999"
+            />
+            <!-- Hiển thị lỗi validation từ @Min/@Max/@NotNull -->
+            <div
+              class="error-msg"
+              th:if="${#fields.hasErrors('price')}"
+              th:errors="*{price}"
+            >
+              Lỗi giá
+            </div>
+          </div>
+
+          <!-- Hình ảnh sản phẩm -->
+          <div class="form-group">
+            <label>Hình Ảnh Sản Phẩm</label>
+            <div class="file-input-wrap">
+              <div class="file-input-icon">🖼️</div>
+              <div class="file-input-text">Kéo & thả hoặc nhấn để chọn ảnh</div>
+              <!--
+                            name="imageFile" → phải khớp với @RequestParam trong Controller.
+                            KHÔNG dùng th:field vì đây là MultipartFile, không phải field của Product.
+                        -->
+              <input
+                type="file"
+                id="imageFile"
+                name="imageFile"
+                accept="image/*"
+                onchange="previewImage(this)"
+              />
+            </div>
+            <!-- Hiển thị lỗi validation từ @Size trên image -->
+            <div
+              class="error-msg"
+              th:if="${#fields.hasErrors('image')}"
+              th:errors="*{image}"
+            >
+              Lỗi hình ảnh
+            </div>
+            <!-- Preview ảnh sau khi chọn -->
+            <img id="imagePreview" src="" alt="Preview" />
+          </div>
+
+          <!-- Loại danh mục (Dropdown) -->
+          <div class="form-group">
+            <label for="categoryId"
+              >Loại Danh Mục <span class="required">*</span></label
+            >
+            <select
+              id="categoryId"
+              th:field="*{categoryId}"
+              class="form-control"
+            >
+              <option value="0">-- Chọn danh mục --</option>
+              <!--
+                            th:each: lặp qua danh sách categories từ Model.
+                            th:value: gán id của category.
+                            th:text: hiển thị tên category.
+                        -->
+              <option
+                th:each="cat : ${categories}"
+                th:value="${cat.id}"
+                th:text="${cat.name}"
+              >
+                Category
+              </option>
+            </select>
+          </div>
+
+          <!-- Nút hành động -->
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+              💾 Thêm Sản Phẩm
+            </button>
+            <a href="/products" class="btn btn-secondary">✕ Hủy</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <footer>© 2025 – Phát triển ứng dụng với J2EE</footer>
+
+    <script>
+      /**
+       * Preview image before uploading.
+       * @param {HTMLInputElement} input
+       */
+      function previewImage(input) {
+        const preview = document.getElementById("imagePreview");
+        if (input.files && input.files[0]) {
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            preview.src = e.target.result;
+            preview.style.display = "block";
+          };
+          reader.readAsDataURL(input.files[0]);
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Danh Sách Sản Phẩm | ProductManager</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: #f0f2f5;
+        color: #1a1a2e;
+        min-height: 100vh;
+      }
+
+      nav {
+        background: linear-gradient(
+          135deg,
+          #1a1a2e 0%,
+          #16213e 50%,
+          #0f3460 100%
+        );
+        padding: 0 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 60px;
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+      }
+      nav .brand {
+        color: #e94560;
+        font-size: 1.25rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      nav .nav-links {
+        display: flex;
+        gap: 0.5rem;
+      }
+      nav .nav-links a {
+        color: #a8b2d8;
+        text-decoration: none;
+        padding: 0.4rem 1rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+      }
+      nav .nav-links a:hover,
+      nav .nav-links a.active {
+        color: #fff;
+        background: rgba(233, 69, 96, 0.2);
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+      }
+
+      .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+      }
+      .page-header h1 {
+        font-size: 1.6rem;
+        font-weight: 700;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 1.2rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #e94560, #c23152);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(233, 69, 96, 0.35);
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(233, 69, 96, 0.45);
+      }
+      .btn-warning {
+        background: linear-gradient(135deg, #f6c90e, #e6a817);
+        color: #4a3000;
+        box-shadow: 0 2px 8px rgba(230, 168, 23, 0.3);
+      }
+      .btn-warning:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.05);
+      }
+      .btn-danger {
+        background: linear-gradient(135deg, #e94560, #9b1d2a);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(233, 69, 96, 0.3);
+      }
+      .btn-danger:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.1);
+      }
+      .btn-sm {
+        padding: 0.35rem 0.8rem;
+        font-size: 0.8rem;
+      }
+
+      .card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.07);
+        overflow: hidden;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      thead th {
+        background: linear-gradient(135deg, #1a1a2e, #16213e);
+        color: #a8b2d8;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        padding: 1rem 1.2rem;
+        text-align: left;
+      }
+      tbody tr {
+        border-bottom: 1px solid #f0f2f5;
+        transition: background 0.15s;
+      }
+      tbody tr:hover {
+        background: #fafbff;
+      }
+      tbody td {
+        padding: 0.9rem 1.2rem;
+        font-size: 0.9rem;
+        vertical-align: middle;
+      }
+
+      .product-img {
+        width: 70px;
+        height: 55px;
+        object-fit: cover;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      }
+      .no-image {
+        width: 70px;
+        height: 55px;
+        background: #e2e8f0;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        color: #718096;
+        text-align: center;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 0.25rem 0.7rem;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+      .badge-laptop {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+      .badge-phone {
+        background: #d1fae5;
+        color: #065f46;
+      }
+      .badge-other {
+        background: #f3e8ff;
+        color: #6b21a8;
+      }
+
+      .action-group {
+        display: flex;
+        gap: 0.4rem;
+      }
+
+      .row-num {
+        color: #a0aec0;
+        font-size: 0.85rem;
+      }
+      .product-name {
+        font-weight: 600;
+      }
+      .product-price {
+        font-weight: 700;
+        color: #e94560;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #718096;
+      }
+      .empty-state .icon {
+        font-size: 3rem;
+      }
+
+      footer {
+        text-align: center;
+        padding: 1.5rem;
+        color: #718096;
+        font-size: 0.8rem;
+        margin-top: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a class="brand" href="/products">🛒 ProductManager</a>
+      <div class="nav-links">
+        <a href="/" class="active">Home</a>
+        <a href="/products">Products</a>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="page-header">
+        <h1>📦 Danh Sách Sản Phẩm</h1>
+        <a href="/products/create" class="btn btn-primary">
+          ＋ Thêm Sản Phẩm Mới
+        </a>
+      </div>
+
+      <div class="card">
+        <!-- Empty state -->
+        <div th:if="${#lists.isEmpty(products)}" class="empty-state">
+          <div class="icon">📭</div>
+          <p>Chưa có sản phẩm nào. <a href="/products/create">Thêm ngay!</a></p>
+        </div>
+
+        <!-- Product table -->
+        <table th:unless="${#lists.isEmpty(products)}">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tên Sản Phẩm</th>
+              <th>Giá (VNĐ)</th>
+              <th>Hình Ảnh</th>
+              <th>Loại Danh Mục</th>
+              <th>Hành Động</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="product, iterStat : ${products}">
+              <!-- STT -->
+              <td class="row-num" th:text="${iterStat.count}">1</td>
+
+              <!-- Tên sản phẩm -->
+              <td class="product-name" th:text="${product.name}">
+                Tên sản phẩm
+              </td>
+
+              <!-- Giá -->
+              <td class="product-price">
+                <span
+                  th:text="${#numbers.formatInteger(product.price, 1, 'COMMA')}"
+                  >0</span
+                >
+              </td>
+
+              <!-- Hình ảnh -->
+              <td>
+                <img
+                  th:if="${product.image != null and !product.image.isEmpty()}"
+                  th:src="@{/uploads/{img}(img=${product.image})}"
+                  class="product-img"
+                  th:alt="${product.name}"
+                />
+                <div
+                  th:unless="${product.image != null and !product.image.isEmpty()}"
+                  class="no-image"
+                >
+                  No Image
+                </div>
+              </td>
+
+              <!-- Loại danh mục -->
+              <td>
+                <span
+                  th:each="cat : ${categories}"
+                  th:if="${cat.id == product.categoryId}"
+                >
+                  <span
+                    th:text="${cat.name}"
+                    th:classappend="${cat.name == 'Laptop' ? 'badge badge-laptop' : 'badge badge-phone'}"
+                    class="badge"
+                    >Category</span
+                  >
+                </span>
+              </td>
+
+              <!-- Hành động -->
+              <td>
+                <div class="action-group">
+                  <a
+                    th:href="@{/products/edit/{id}(id=${product.id})}"
+                    class="btn btn-warning btn-sm"
+                    >✏️ Sửa</a
+                  >
+                  <a
+                    th:href="@{/products/delete/{id}(id=${product.id})}"
+                    class="btn btn-danger btn-sm"
+                    onclick="
+                      return confirm('Bạn có chắc muốn xóa sản phẩm này?');
+                    "
+                  >
+                    🗑 Xóa
+                  </a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>© 2025 – Phát triển ứng dụng với J2EE</footer>
+  </body>
+</html>
