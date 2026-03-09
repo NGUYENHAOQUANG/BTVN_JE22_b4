@@ -325,17 +325,12 @@
             <label for="categoryId"
               >Loại Danh Mục <span class="required">*</span></label
             >
-            <select
-              id="categoryId"
-              th:field="*{categoryId}"
-              class="form-control"
-            >
+            <!--
+              name="categoryId" → được nhận bằng @RequestParam("categoryId") trong Controller.
+              Không dùng th:field vì Product không còn trường categoryId nữa.
+            -->
+            <select id="categoryId" name="categoryId" class="form-control">
               <option value="0">-- Chọn danh mục --</option>
-              <!--
-                            th:each: lặp qua danh sách categories từ Model.
-                            th:value: gán id của category.
-                            th:text: hiển thị tên category.
-                        -->
               <option
                 th:each="cat : ${categories}"
                 th:value="${cat.id}"

@@ -1,44 +1,38 @@
 package com.example.webdemo.service;
 
 import com.example.webdemo.model.Category;
+import com.example.webdemo.repository.CategoryRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Service layer for Category business logic.
- * Uses an in-memory list to simulate a data source.
+ * Uses JPA Repository to interact with the MySQL database.
  */
 @Service
 public class CategoryService {
 
-    // In-memory data store for categories
-    private final List<Category> categoryList = new ArrayList<>();
+    private final CategoryRepository categoryRepository;
 
-    public CategoryService() {
-        // Pre-load 2 categories as per requirements
-        categoryList.add(new Category(1, "Điện thoại"));
-        categoryList.add(new Category(2, "Laptop"));
+    public CategoryService(CategoryRepository categoryRepository) {
+        this.categoryRepository = categoryRepository;
     }
 
     /**
-     * Returns all categories.
+     * Returns all categories from the database.
      */
     public List<Category> getAllCategories() {
-        return categoryList;
+        return categoryRepository.findAll();
     }
 
     /**
-     * Finds a category by its ID.
+     * Finds a category by its ID from the database.
      *
      * @param id the category ID
      * @return the matching Category or null if not found
      */
     public Category findById(int id) {
-        return categoryList.stream()
-                .filter(c -> c.getId() == id)
-                .findFirst()
-                .orElse(null);
+        return categoryRepository.findById(id).orElse(null);
     }
 }

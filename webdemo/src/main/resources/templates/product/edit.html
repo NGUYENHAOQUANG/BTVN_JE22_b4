@@ -350,19 +350,16 @@
             <label for="categoryId"
               >Loại Danh Mục <span class="required">*</span></label
             >
-            <select
-              id="categoryId"
-              th:field="*{categoryId}"
-              class="form-control"
-            >
-              <!--
-                            th:selected: Thymeleaf tự selected category hiện tại
-                            vì dùng th:field nên không cần tự so sánh.
-                        -->
+            <!--
+              name="categoryId" → nhận bằng @RequestParam trong Controller.
+              th:selected → tự đánh dấu category đang có của sản phẩm.
+            -->
+            <select id="categoryId" name="categoryId" class="form-control">
               <option
                 th:each="cat : ${categories}"
                 th:value="${cat.id}"
                 th:text="${cat.name}"
+                th:selected="${product.category != null and product.category.id == cat.id}"
               >
                 Category
               </option>

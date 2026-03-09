@@ -1,5 +1,6 @@
 package com.example.webdemo.controller;
 
+import com.example.webdemo.model.Category;
 import com.example.webdemo.model.Product;
 import com.example.webdemo.service.CategoryService;
 import com.example.webdemo.service.ProductService;
@@ -28,7 +29,6 @@ public class ProductController {
     private final ProductService productService;
     private final CategoryService categoryService;
 
-    // Constructor injection (best practice over @Autowired on field)
     public ProductController(ProductService productService, CategoryService categoryService) {
         this.productService = productService;
         this.categoryService = categoryService;
@@ -59,26 +59,32 @@ public class ProductController {
     }
 
     /**
-     * POST /products/create → Handle form submission with validation.
+     * POST /products/create → Handle form submission.
+     * categoryId is received separately because Product now holds a Category object,
+     * not a primitive int — Thymeleaf cannot auto-bind an object from a plain integer field.
      */
     @PostMapping("/create")
     public String createProduct(
             @Valid @ModelAttribute("product") Product product,
             BindingResult bindingResult,
             @RequestParam("imageFile") MultipartFile imageFile,
+            @RequestParam("categoryId") int categoryId,
             Model model) throws IOException {
 
-        // Validate image filename length from the uploaded file
+        // Validate image filename length
         if (!imageFile.isEmpty() && imageFile.getOriginalFilename() != null
                 && imageFile.getOriginalFilename().length() > 200) {
             bindingResult.rejectValue("image", "size", "Tên hình ảnh không quá 200 ký tự");
         }
 
-        // If validation errors, redisplay form with error messages
         if (bindingResult.hasErrors()) {
             model.addAttribute("categories", categoryService.getAllCategories());
             return "product/create";
         }
+
+        // Lookup the Category entity from DB and set it on the product
+        Category category = categoryService.findById(categoryId);
+        product.setCategory(category);
 
         productService.addProduct(product, imageFile);
         return "redirect:/products";
@@ -101,7 +107,7 @@ public class ProductController {
     }
 
     /**
-     * POST /products/edit/{id} → Handle edit form submission with validation.
+     * POST /products/edit/{id} → Handle edit form submission.
      */
     @PostMapping("/edit/{id}")
     public String updateProduct(
@@ -109,22 +115,25 @@ public class ProductController {
             @Valid @ModelAttribute("product") Product product,
             BindingResult bindingResult,
             @RequestParam("imageFile") MultipartFile imageFile,
+            @RequestParam("categoryId") int categoryId,
             Model model) throws IOException {
 
-        // Set the ID from path variable since hidden field may not always bind
         product.setId(id);
 
-        // Validate image filename length from the uploaded file
+        // Validate image filename length
         if (!imageFile.isEmpty() && imageFile.getOriginalFilename() != null
                 && imageFile.getOriginalFilename().length() > 200) {
             bindingResult.rejectValue("image", "size", "Tên hình ảnh không quá 200 ký tự");
         }
 
-        // If validation errors, redisplay form with error messages
         if (bindingResult.hasErrors()) {
             model.addAttribute("categories", categoryService.getAllCategories());
             return "product/edit";
         }
+
+        // Lookup the Category entity from DB and set it on the product
+        Category category = categoryService.findById(categoryId);
+        product.setCategory(category);
 
         productService.updateProduct(product, imageFile);
         return "redirect:/products";

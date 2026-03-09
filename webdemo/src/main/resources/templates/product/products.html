@@ -301,16 +301,17 @@
               <!-- Loại danh mục -->
               <td>
                 <span
-                  th:each="cat : ${categories}"
-                  th:if="${cat.id == product.categoryId}"
+                  th:if="${product.category != null}"
+                  th:text="${product.category.name}"
+                  th:classappend="${product.category.name == 'Laptop' ? 'badge badge-laptop' : (product.category.name == 'Smartphone' ? 'badge badge-phone' : 'badge badge-other')}"
+                  class="badge"
+                  >Category</span
                 >
-                  <span
-                    th:text="${cat.name}"
-                    th:classappend="${cat.name == 'Laptop' ? 'badge badge-laptop' : 'badge badge-phone'}"
-                    class="badge"
-                    >Category</span
-                  >
-                </span>
+                <span
+                  th:unless="${product.category != null}"
+                  class="badge badge-other"
+                  >N/A</span
+                >
               </td>
 
               <!-- Hành động -->
